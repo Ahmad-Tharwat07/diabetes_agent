@@ -19,6 +19,8 @@ TEST_QUESTIONS = [
     "What are the condition and risk factors of type 2?",
     # Several tools
     "What are the risk factors for type 2 diabetes, and how can I reduce them?",
+    "I am 50, BMI 33, glucose 130, low activity, my mother has diabetes, I smoke. "
+    "What is my risk, and which screening tests can check for type 2 diabetes?",
     # Invalid input -> tool error handled without crashing
     "Predict my risk: age 45, BMI 29, glucose 110, activity extreme, no family history, smoker.",
 ]

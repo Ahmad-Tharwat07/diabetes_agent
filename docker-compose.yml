@@ -1,0 +1,22 @@
+services:
+     chroma:
+          image: chromadb/chroma:1.5.10.dev326
+          container_name: chroma_agent
+          ports:
+               - "8001:8000"
+          volumes:
+               - ./vector_db/chroma_store:/data
+
+     neo4j:
+          image: neo4j:ubi10
+          container_name: neo4j_agent
+          ports:
+               - "7475:7474"
+               - "7688:7687"
+          environment:
+               - NEO4J_AUTH=none
+          volumes:
+               - neo4j_data:/data
+
+volumes:
+     neo4j_data:

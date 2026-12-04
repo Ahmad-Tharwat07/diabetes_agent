@@ -13,7 +13,7 @@ while True:
     question = input("--------- You ---------\n-> ").strip()
     if not question:
         continue
-    if question.lower() in ("exit"):
+    if question.lower() in ("exit", "quit"):
         break
 
     history.append(HumanMessage(question))

@@ -77,19 +77,25 @@ def llm_node(state: AgentState) -> dict:
     iteration = state["iteration"] + 1
     log(f"\n--- Iteration {iteration} ---")
 
-    # Pass the system prompt and whole convo till now.
-    # get json respons as state in system prompt
-    raw = llm_json.invoke([SystemMessage(SYSTEM_PROMPT)] + state["messages"]).content
-    
-    
-    # {'reasoning': 'The user is asking about prevention strategies, so I will search for relevant documents.', 'action': 'search_diabetes_documents', 'args': {'query': 'how to prevent type 2 diabetes'}, 'answer': ''}
-    decision = json.loads(raw)
-    if not isinstance(decision, dict):
-        raise ValueError("decision is not a JSON object")
+    # Pass the system prompt and whole convo till now; the LLM replies with one JSON decision, e.g.
+    # {'reasoning': '...', 'action': 'search_diabetes_documents', 'args': {'query': '...'}, 'answer': ''}
+    try:
+        raw = llm_json.invoke([SystemMessage(SYSTEM_PROMPT)] + state["messages"]).content
+        decision = json.loads(raw)
+        if not isinstance(decision, dict):
+            raise ValueError("the reply is not a JSON object")
+        action = decision.get("action", "final_answer")
+        if action not in TOOLS_BY_NAME and action not in ("ask_user", "final_answer"):
+            raise ValueError(f"unknown action '{action}'")
+    except Exception as e:
+        # Bad JSON, unknown action or the LLM is unreachable: do not crash.
+        # Tell the LLM what went wrong; the loop retries while iterations are left.
+        log(f"Action: invalid LLM output -> {e}")
+        note = HumanMessage(f"SYSTEM NOTE: your last reply was invalid ({e}). "
+                            "Reply with ONE JSON object exactly as described in the instructions.")
+        return {"messages": [note], "decision": {"action": "invalid"}, "iteration": iteration}
 
     raw = json.dumps(decision)
-    action = decision.get("action", "final_answer")
-    
     log(f"Reasoning: {decision.get('reasoning', '')}")
     log(f"Action: {action}")
 
@@ -97,7 +103,7 @@ def llm_node(state: AgentState) -> dict:
         log(f"Tool input: {json.dumps(decision.get('args', {}))}")
         message = AIMessage(raw)  # keep the decision in the history so the LLM sees what it did
     else:
-        # ask_user / final_answer (or an unknown action): the answer is shown to the user
+        # ask_user / final_answer: the answer is shown to the user
         message = AIMessage(decision.get("answer") or "Sorry, I could not produce an answer.")
 
     return {"messages": [message], "decision": decision, "iteration": iteration}
@@ -133,8 +139,14 @@ def final_node(state: AgentState) -> dict:
 
 # ---------- Conditional edges ----------
 def after_llm(state: AgentState) -> str:
-    """Did the LLM choose a tool? -> run it. Otherwise it answered or asked -> finish."""
-    return "tools" if state["decision"].get("action") in TOOLS_BY_NAME else END
+    """Tool chosen -> run it. Invalid reply -> try again (or forced final answer if no
+    iterations are left). ask_user / final_answer -> finish."""
+    action = state["decision"].get("action")
+    if action in TOOLS_BY_NAME:
+        return "tools"
+    if action == "invalid":
+        return "llm" if state["iteration"] < MAX_ITERATIONS else "final"
+    return END
 
 
 def after_tools(state: AgentState) -> str:
@@ -149,7 +161,7 @@ builder.add_node("tools", tool_node)
 builder.add_node("final", final_node)
 
 builder.add_edge(START, "llm")
-builder.add_conditional_edges("llm", after_llm, ["tools", END])
+builder.add_conditional_edges("llm", after_llm, ["tools", "llm", "final", END])
 builder.add_conditional_edges("tools", after_tools, ["llm", "final"])
 builder.add_edge("final", END)
 
@@ -159,12 +171,13 @@ agent = builder.compile()
 def run_agent(history: list) -> tuple[str, list]:
     """Run the agent on the conversation so far. Returns (answer, updated history)."""
     log(f"\n===== User: {history[-1].content} =====")
-    result = agent.invoke({"messages": history, "decision": {}, "tool_results": [], "iteration": 0})
-    
-    # print("================== RESULT ================== \n")
-    # print(result)
-    # print('\n')
-    
+    try:
+        result = agent.invoke({"messages": history, "decision": {}, "tool_results": [], "iteration": 0})
+    except Exception as e:  # last safety net: the chat must never crash
+        answer = f"Sorry, something went wrong: {e}"
+        log(f"\nAgent error: {e}")
+        return answer, history + [AIMessage(answer)]
+
     answer = result["messages"][-1].content
     log(f"\nFinal answer: {answer}\n(iterations used: {result['iteration']}, "
         f"tool calls: {len(result['tool_results'])})")

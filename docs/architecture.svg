@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .box  { stroke:#444; stroke-width:1.5; rx:10; }
+      .t    { text-anchor:middle; fill:#111; }
+      .s    { text-anchor:middle; fill:#555; font-size:12px; }
+      .e    { stroke:#444; stroke-width:1.5; fill:none; marker-end:url(#arrow); }
+      .lbl  { fill:#333; font-size:12px; }
+    </style>
+  </defs>
+
+  <rect width="900" height="760" fill="#fff"/>
+  <text x="450" y="32" class="t" font-size="20" font-weight="bold">Diabetes Risk Assessment Assistant: LangGraph workflow</text>
+
+  <!-- User / CLI -->
+  <rect x="330" y="55" width="240" height="50" class="box" fill="#eef2f7"/>
+  <text x="450" y="77" class="t">User question (main.py CLI)</text>
+  <text x="450" y="95" class="s">START: iteration = 0</text>
+
+  <!-- LLM node -->
+  <rect x="300" y="145" width="300" height="70" class="box" fill="#ece6fb"/>
+  <text x="450" y="170" class="t" font-weight="bold">llm node (gemma3:4b, JSON mode)</text>
+  <text x="450" y="188" class="s">iteration += 1; reads messages + tool results</text>
+  <text x="450" y="204" class="s">returns {reasoning, action, args, answer}</text>
+
+  <!-- decision diamond -->
+  <polygon points="450,250 560,305 450,360 340,305" fill="#fff4e0" stroke="#c98a1a" stroke-width="1.5"/>
+  <text x="450" y="300" class="t">after_llm</text>
+  <text x="450" y="317" class="s">which action?</text>
+
+  <!-- tools node -->
+  <rect x="300" y="420" width="300" height="60" class="box" fill="#e3f4ea"/>
+  <text x="450" y="445" class="t" font-weight="bold">tools node</text>
+  <text x="450" y="463" class="s">runs the chosen tool, returns JSON result</text>
+
+  <!-- three tools -->
+  <rect x="40"  y="540" width="240" height="70" class="box" fill="#e0f1f5"/>
+  <text x="160" y="566" class="t" font-weight="bold">search_diabetes_documents</text>
+  <text x="160" y="584" class="s">ChromaDB + nomic-embed-text</text>
+  <text x="160" y="600" class="s">8 docs, 43 chunks, top-3 passages</text>
+
+  <rect x="330" y="540" width="240" height="70" class="box" fill="#e0f1f5"/>
+  <text x="450" y="566" class="t" font-weight="bold">query_knowledge_graph</text>
+  <text x="450" y="584" class="s">Neo4j (Condition, Symptom,</text>
+  <text x="450" y="600" class="s">RiskFactor, ScreeningTest, Prevention)</text>
+
+  <rect x="620" y="540" width="240" height="70" class="box" fill="#fbeedd"/>
+  <text x="740" y="566" class="t" font-weight="bold">predict_diabetes_risk</text>
+  <text x="740" y="584" class="s">Logistic Regression (joblib)</text>
+  <text x="740" y="600" class="s">6 features -> At risk / Not at risk</text>
+
+  <!-- after_tools diamond (as box) -->
+  <rect x="620" y="420" width="240" height="60" class="box" fill="#fff4e0"/>
+  <text x="740" y="445" class="t">after_tools</text>
+  <text x="740" y="463" class="s">iteration &lt; 5 ?</text>
+
+  <!-- final node -->
+  <rect x="620" y="660" width="240" height="60" class="box" fill="#e6f6e6"/>
+  <text x="740" y="685" class="t" font-weight="bold">final node</text>
+  <text x="740" y="703" class="s">found + still unresolved</text>
+
+  <!-- END -->
+  <rect x="40" y="280" width="200" height="50" class="box" fill="#e6f6e6"/>
+  <text x="140" y="302" class="t" font-weight="bold">END</text>
+  <text x="140" y="319" class="s">answer shown to the user</text>
+
+  <!-- edges -->
+  <path d="M450,105 L450,143" class="e"/>
+  <path d="M450,215 L450,248" class="e"/>
+  <path d="M450,360 L450,418" class="e"/>
+  <text x="458" y="395" class="lbl">tool selected</text>
+  <path d="M340,305 L242,305" class="e"/>
+  <text x="250" y="295" class="lbl">ask_user /</text>
+  <text x="250" y="345" class="lbl">final_answer</text>
+
+  <!-- invalid JSON retry loop -->
+  <path d="M560,305 C640,305 650,180 602,180" class="e"/>
+  <text x="615" y="262" class="lbl">invalid reply: retry</text>
+  <text x="615" y="277" class="lbl">(final if no iterations left)</text>
+
+  <!-- tools node to tools -->
+  <path d="M400,480 L180,538" class="e"/>
+  <path d="M450,480 L450,538" class="e"/>
+  <path d="M500,480 L720,538" class="e"/>
+
+  <!-- tools to after_tools -->
+  <path d="M600,450 L618,450" class="e"/>
+
+  <!-- after_tools yes -> llm (loop) -->
+  <path d="M800,420 C860,300 860,180 602,170" class="e"/>
+  <text x="815" y="300" class="lbl">yes: back to LLM</text>
+  <text x="815" y="315" class="lbl">with TOOL RESULT</text>
+
+  <!-- after_tools no -> final -->
+  <path d="M860,450 C895,520 895,640 862,690" class="e"/>
+  <text x="805" y="640" class="lbl">no (5 used)</text>
+
+  <!-- final -> END -->
+  <path d="M620,690 C300,700 140,500 140,332" class="e"/>
+
+  <text x="450" y="748" class="s">State: messages, decision, tool_results, iteration. Every iteration is logged to agent/logs/agent_log.txt</text>
+</svg>

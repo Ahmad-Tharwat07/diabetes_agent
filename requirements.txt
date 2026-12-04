@@ -5,4 +5,5 @@ chromadb-client
 ollama
 neo4j
 langgraph
+langchain-core
 langchain-ollama

@@ -6,12 +6,16 @@ import pandas as pd
 MODEL_PATH = Path(__file__).parent / "diabetes_model.joblib"
 ACTIVITY_LEVELS = {"low", "moderate", "high"}
 
+# Allowed range for each number, so impossible values (age -5, BMI 0, ...) are rejected
+VALID_RANGES = {"age": (1, 120), "bmi": (10, 80), "glucose_level": (20, 600)}
+
 _model = None  # loaded once, on first use
 
 
 def _load_model():
     global _model
-    _model = joblib.load(MODEL_PATH)
+    if _model is None:
+        _model = joblib.load(MODEL_PATH)
     return _model
 
 
@@ -33,6 +37,10 @@ def predict_diabetes_risk(age: float, bmi: float, glucose_level: float,
         {"prediction": 0 or 1, "label": "At risk" / "Not at risk",
          "risk_probability": float between 0 and 1}
     """
+    for name, value in (("age", age), ("bmi", bmi), ("glucose_level", glucose_level)):
+        low, high = VALID_RANGES[name]
+        if not low <= float(value) <= high:
+            raise ValueError(f"{name}={value} is not realistic; it must be between {low} and {high}")
     activity = str(physical_activity_level).strip().lower()
     if activity not in ACTIVITY_LEVELS:
         raise ValueError(f"physical_activity_level must be one of {sorted(ACTIVITY_LEVELS)}")
