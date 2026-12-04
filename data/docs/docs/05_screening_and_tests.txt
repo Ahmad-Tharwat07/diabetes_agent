@@ -1,0 +1,29 @@
+SCREENING AND DIAGNOSTIC TESTS FOR DIABETES
+
+Screening means testing people who have no symptoms, so that diabetes or prediabetes is found early. Commonly recommended screening groups are all adults aged 35 and older, and younger adults who are overweight (BMI 25 or more) and have at least one additional risk factor. If results are normal, testing is usually repeated at least every 3 years.
+
+The four main blood tests are:
+
+1. A1C test (also called HbA1c or glycated hemoglobin). It shows the average blood glucose over the past 2 to 3 months. No fasting is needed.
+   - Normal: below 5.7 percent
+   - Prediabetes: 5.7 to 6.4 percent
+   - Diabetes: 6.5 percent or higher
+
+2. Fasting plasma glucose (FPG). Blood glucose is measured after not eating for at least 8 hours.
+   - Normal: below 100 mg/dL (5.6 mmol/L)
+   - Prediabetes: 100 to 125 mg/dL (5.6 to 6.9 mmol/L)
+   - Diabetes: 126 mg/dL (7.0 mmol/L) or higher
+
+3. Oral glucose tolerance test (OGTT). After fasting, the person drinks a sugary liquid containing 75 g of glucose, and blood glucose is measured 2 hours later.
+   - Normal: below 140 mg/dL (7.8 mmol/L)
+   - Prediabetes: 140 to 199 mg/dL (7.8 to 11.0 mmol/L)
+   - Diabetes: 200 mg/dL (11.1 mmol/L) or higher
+   The glucose value in the Pima Indians Diabetes dataset is a 2-hour OGTT measurement.
+
+4. Random plasma glucose. Measured at any time of day. A value of 200 mg/dL (11.1 mmol/L) or higher, together with classic symptoms such as thirst and frequent urination, suggests diabetes.
+
+Except when there are clear symptoms, a diagnosis of diabetes is normally confirmed by repeating a test or by two different tests giving abnormal results.
+
+Other measurements that are often checked at the same time include blood pressure, body mass index (BMI), waist size and cholesterol. For type 1 diabetes, doctors may also test for autoantibodies.
+
+Only a qualified health professional can interpret these results and make a diagnosis.

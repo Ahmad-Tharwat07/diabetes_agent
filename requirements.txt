@@ -1,0 +1,8 @@
+pandas
+scikit-learn
+joblib
+chromadb-client
+ollama
+neo4j
+langgraph
+langchain-ollama
